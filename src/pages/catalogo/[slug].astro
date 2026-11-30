@@ -13,6 +13,7 @@ import { fichaPack, type FichaPack } from "~/lib/pack-ficha";
 import { SIN_CACHE } from "~/lib/lectura-publica";
 import { enumeraAlergenos } from "~/data/alergenos";
 import { empiezaPorElMayor } from "~/lib/tamanos";
+import { esProximamente } from "~/lib/proximamente";
 
 // Lee de la base de datos: bajo demanda, con la caché ISR delante
 // (`astro.config.mjs`) y el panel invalidándola al guardar.
@@ -218,6 +219,16 @@ const breadcrumbs = {
               <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">
                 La carta no fija precio para esta referencia: se ajusta con el
                 obrador según el encargo.
+              </p>
+              <a href="/contacto" class="btn btn-primario mt-4">Preguntar por este producto</a>
+            </div>
+          ) : esProximamente(product) ? (
+            <div>
+              <p class="font-[family-name:var(--font-display)] text-3xl text-[color:var(--color-ink-muted)]">
+                Próximamente
+              </p>
+              <p class="mt-2 text-sm text-[color:var(--color-ink-muted)]">
+                Muy pronto podrás encargarlo por la web. Si lo quieres ya, llámanos.
               </p>
               <a href="/contacto" class="btn btn-primario mt-4">Preguntar por este producto</a>
             </div>

@@ -8,6 +8,7 @@
  */
 import AddToCart from "~/islands/AddToCart.tsx";
 import { formatPriceCents } from "~/lib/format";
+import { esProximamente } from "~/lib/proximamente";
 
 interface Props {
   slug: string;
@@ -54,12 +55,18 @@ const conTamanos = Boolean(variants && variants.length > 1);
 const precioTarjeta =
   variants && variants.length === 1 ? variants[0].priceCents : priceCents;
 const sinPrecio = consultar || priceCents === undefined;
+const proximamente = esProximamente({ slug, agotado });
 /** El tachado sigue la misma regla que el precio: con un tamaño, el suyo. */
 const precioAntes =
   variants && variants.length === 1 ? variants[0].precioAntesCents : priceAntesCents;
 ---
 <div class="mt-auto pt-4">
-  {agotado ? (
+  {proximamente ? (
+    /* Aún no se vende (`~/lib/proximamente.ts`): ni precio ni botón. */
+    <div class="flex items-center justify-end h-9">
+      <span class="numeracion">Próximamente</span>
+    </div>
+  ) : agotado ? (
     /* Visible pero no comprable: se ve el precio (o «Consultar»), sin
        botón de añadir.
 

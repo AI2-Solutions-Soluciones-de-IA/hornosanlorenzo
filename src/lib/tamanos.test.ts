@@ -16,6 +16,10 @@ describe("empiezaPorElMayor", () => {
     expect(empiezaPorElMayor({ slug: "tarta-retrato", seccion: "detalles-celebracion" })).toBe(true);
   });
 
+  it("los roscones arrancan en el de 1 kg", () => {
+    expect(empiezaPorElMayor({ slug: "roscon-relleno-de-nata", seccion: "roscones" })).toBe(true);
+  });
+
   it("el resto arranca en el primero", () => {
     expect(empiezaPorElMayor({ slug: "mini-croissants-cebra", seccion: "las-lorenzas" })).toBe(false);
     expect(empiezaPorElMayor({ slug: "sin-seccion", seccion: null })).toBe(false);
