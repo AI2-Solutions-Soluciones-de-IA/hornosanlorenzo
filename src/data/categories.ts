@@ -1,4 +1,6 @@
 export const categoryIds = [
+  // Roscón de Reyes (30-11-2026): gama propia, delante de Dulce.
+  "roscones",
   "bolleria",
   "tartas",
   "salado",
@@ -18,6 +20,7 @@ export type Category = {
 };
 
 export const categories: readonly Category[] = [
+  { id: "roscones", label: "Roscones", short: "Roscón de Reyes artesano" },
   {
     id: "bolleria",
     label: "Bollería",
@@ -51,11 +54,12 @@ export const isCategoryId = (value: string | null): value is CategoryId =>
  * Pan desde el 11-11-2026 (id `complementos`, su primer nombre).
  * Se superpone a las categorías del catálogo sin sustituirlas.
  */
-export const grupoIds = ["dulce", "salado", "sin-alergenos", "complementos", "decoracion", "packs"] as const;
+export const grupoIds = ["roscones", "dulce", "salado", "sin-alergenos", "complementos", "decoracion", "packs"] as const;
 
 export type GrupoId = (typeof grupoIds)[number];
 
 export const grupoCategories: Record<GrupoId, readonly CategoryId[]> = {
+  roscones: ["roscones"],
   dulce: ["bolleria", "tartas", "temporada"],
   salado: ["salado"],
   "sin-alergenos": ["sin-alergenos"],
@@ -65,6 +69,7 @@ export const grupoCategories: Record<GrupoId, readonly CategoryId[]> = {
 };
 
 export const grupoLabel: Record<GrupoId, string> = {
+  roscones: "Roscones",
   dulce: "Dulce",
   salado: "Salado",
   "sin-alergenos": "Sin alérgenos",

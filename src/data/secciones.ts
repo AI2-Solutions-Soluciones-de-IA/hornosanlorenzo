@@ -6,6 +6,7 @@
  * (`/catalogo/sin-alergenos`, categoría `sin-alergenos`) desde el 7-10-2026.
  */
 export const seccionIds = [
+  "roscones",
   "tartas-obrador",
   "cremosas",
   "planchas",
@@ -57,6 +58,15 @@ export type Seccion = {
 };
 
 export const secciones: readonly Seccion[] = [
+  {
+    // Roscón de Reyes (30-11-2026), con su propia gama delante de Dulce.
+    id: "roscones",
+    tipo: "Roscón",
+    label: "Roscón de Reyes artesano",
+    eyebrow: "Roscones · Reyes",
+    nota: "Hechos de forma tradicional con almendras, fruta escarchada, ralladura de naranja y limón, guindas y agua de azahar. Los de 1/4 kg, solo hasta el 31 de diciembre.",
+    order: 50,
+  },
   {
     id: "tartas-obrador",
     tipo: "Tarta",

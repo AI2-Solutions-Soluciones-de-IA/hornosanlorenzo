@@ -62,7 +62,8 @@ const allowed = grupo ? grupoCategories[grupo] : null;
 // El orden es el del submenú de «Tienda Online» (11-11-2026): Dulce y Salado
 // delante, luego Packs (y Top ventas, que no es gama), Sin alérgenos y
 // Pan (gama `complementos`).
-const ORDEN_GAMAS: readonly GrupoId[] = ["dulce", "salado", "packs", "sin-alergenos", "complementos", "decoracion"];
+// Roscones, delante de todo desde el 30-11-2026.
+const ORDEN_GAMAS: readonly GrupoId[] = ["roscones", "dulce", "salado", "packs", "sin-alergenos", "complementos", "decoracion"];
 const posGama = (cat: string): number => {
   const g = grupoOfCategory(cat as CategoryId);
   return g ? ORDEN_GAMAS.indexOf(g) : ORDEN_GAMAS.length;
@@ -116,7 +117,7 @@ const chipsGamas = [...new Set(products.map((p) => grupoOfCategory(p.category as
   .map((g) => ({ id: g as string, label: grupoLabel[g] }));
 const conTopVentas = products.some((p) => p.destacado);
 // Detrás de la última gama que va antes que él en el menú (Dulce, Salado, Packs).
-const posTop = chipsGamas.filter((c) => ["dulce", "salado", "packs"].includes(c.id)).length;
+const posTop = chipsGamas.filter((c) => ["roscones", "dulce", "salado", "packs"].includes(c.id)).length;
 const gamas = porGrupo
   ? [
       ...chipsGamas.slice(0, posTop),
