@@ -3,16 +3,17 @@
 
 export const tiposSeccion = [
   { id: "promocion", label: "Promociones", singular: "Promoción" },
+  // Justo debajo de las promociones (30-11-2026).
+  { id: "roscon", label: "Roscones", singular: "Roscón" },
   { id: "sugerencia", label: "Sugerencias", singular: "Sugerencia" },
   { id: "novedad", label: "Novedades", singular: "Novedad" },
-  { id: "roscon", label: "Roscones", singular: "Roscón" },
 ] as const;
 
 export type TipoSeccion = (typeof tiposSeccion)[number]["id"];
 
 export const tipoSeccionIds = tiposSeccion.map((t) => t.id) as [TipoSeccion, ...TipoSeccion[]];
 
-/** Posición del tipo en la página: promociones, sugerencias, novedades, roscones. */
+/** Posición del tipo en la página: promociones, roscones, sugerencias, novedades. */
 export const posicionTipo = (tipo: TipoSeccion): number => tipoSeccionIds.indexOf(tipo);
 
 /** De un vistazo, en el orden de la página: por tipo y, dentro, por `orden`. */
