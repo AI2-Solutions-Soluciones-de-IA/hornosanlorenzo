@@ -25,6 +25,7 @@ export const RUTAS_NOTICIAS = ["/", "/noticias", SITEMAP];
 export const RUTAS_CATALOGO = [
   "/",
   "/catalogo",
+  "/catalogo/roscones",
   "/catalogo/dulce",
   "/catalogo/salado",
   "/catalogo/sin-alergenos",

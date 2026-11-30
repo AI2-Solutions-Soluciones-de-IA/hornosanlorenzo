@@ -8,6 +8,8 @@ import { mainNav } from "~/data/navigation";
 
 // El sello de 512 px que mandó el cliente (19-10-2026), el mismo del pie.
 import sello from "../../public/images/sello-hsl-512.png";
+// Provisional (30-11-2026): foto libre de Wikimedia hasta que llegue la del obrador.
+import imgRoscones from "../../public/images/productos/menu-roscones.jpg";
 import imgDulce from "../../public/images/productos/menu-dulce.jpg";
 import imgSalado from "../../public/images/productos/menu-salado.jpg";
 import imgSinAlergenos from "../../public/images/productos/menu-sin-alergenos.jpg";
@@ -21,6 +23,7 @@ import imgEmpresas from "../../public/images/productos/menu-empresas.jpg";
 
 // Fotos del submenú de «Tienda Online» (brief: «Aquí 3 fotos con submenú 3»).
 const submenuImages: Record<string, { src: ImageMetadata; alt: string }> = {
+  Roscones: { src: imgRoscones, alt: "Roscón de Reyes relleno de nata, con fruta escarchada y almendra" },
   Dulce: { src: imgDulce, alt: "Tarta de nata coronada de fresas naturales" },
   Salado: { src: imgSalado, alt: "Empanada de hojaldre entera sobre tabla de madera" },
   "Sin alérgenos": { src: imgSinAlergenos, alt: "Tarta de chocolate sin alérgenos cubierta de fideos de chocolate, con una physalis" },
@@ -65,6 +68,8 @@ const submenuLayout: Record<number, string> = {
   6: "w-[41rem] grid-cols-3",
   // Siete (con Complementos, 12-11-2026): dos filas, de cuatro y tres.
   7: "w-[54rem] grid-cols-4",
+  // Ocho (con Roscones, 30-11-2026): dos filas de cuatro.
+  8: "w-[54rem] grid-cols-4",
 };
 
 const here = Astro.url.pathname;

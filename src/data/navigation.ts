@@ -35,6 +35,13 @@ export const mainNav: readonly NavItem[] = [
     label: "Tienda Online",
     // Orden del 11-11-2026: Dulce y Salado delante, luego Packs y Top Ventas.
     children: [
+      // Roscones delante de todo (30-11-2026).
+      {
+        href: "/catalogo/roscones",
+        label: "Roscones",
+        short: "Roscón de Reyes artesano, sin rellenar o relleno, de ¼ kg a 1 kg.",
+        categories: ["roscones"],
+      },
       {
         href: "/catalogo/dulce",
         label: "Dulce",
