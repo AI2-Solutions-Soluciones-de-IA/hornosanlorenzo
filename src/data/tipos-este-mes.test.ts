@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { porTipoYOrden } from "~/data/tipos-este-mes";
 
 describe("orden de Este mes", () => {
-  it("promociones, sugerencias y novedades; dentro de cada una, por orden", () => {
+  it("promociones, sugerencias, novedades y roscones; dentro de cada una, por orden", () => {
     const secciones = [
+      { titulo: "Roscones de Reyes", tipo: "roscon", orden: 0 },
       { titulo: "Novedades", tipo: "novedad", orden: 1 },
       { titulo: "Salados para compartir", tipo: "sugerencia", orden: 4 },
       { titulo: "10% de descuento", tipo: "promocion", orden: 5 },
@@ -14,6 +15,7 @@ describe("orden de Este mes", () => {
       "Dulces para compartir",
       "Salados para compartir",
       "Novedades",
+      "Roscones de Reyes",
     ]);
   });
 });
