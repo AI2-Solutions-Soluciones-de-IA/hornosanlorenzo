@@ -188,7 +188,7 @@ export default function CategoryFilter({
   }, [active, sub, search, allowed, ready]);
 
   const chips: Array<{ id: string; label: string }> = [
-    { id: "all", label: grupo ? `Todo ${grupoLabel[grupo].toLowerCase()}` : "Todo" },
+    { id: "all", label: grupo ? `Todo ${grupoLabel[grupo].toLowerCase()}` : "Seleccionar producto" },
     ...(modo
       ? modo.opciones.map((o) => ({ id: o.id, label: o.label }))
       : categories
