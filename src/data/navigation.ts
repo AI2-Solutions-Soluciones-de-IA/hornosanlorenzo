@@ -39,7 +39,7 @@ export const mainNav: readonly NavItem[] = [
       {
         href: "/catalogo/roscones",
         label: "Roscones",
-        short: "Roscón de Reyes artesano, sin rellenar o relleno, de ¼ kg a 1 kg.",
+        short: "Roscón de Reyes Artesano San Lorenzo, sin rellenar o relleno, de ¼ kg a 1 kg.",
         categories: ["roscones"],
       },
       {

@@ -20,7 +20,7 @@ export type Category = {
 };
 
 export const categories: readonly Category[] = [
-  { id: "roscones", label: "Roscones", short: "Roscón de Reyes artesano" },
+  { id: "roscones", label: "Roscones", short: "Roscón de Reyes Artesano San Lorenzo" },
   {
     id: "bolleria",
     label: "Bollería",

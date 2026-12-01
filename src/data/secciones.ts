@@ -62,7 +62,7 @@ export const secciones: readonly Seccion[] = [
     // Roscón de Reyes (30-11-2026), con su propia gama delante de Dulce.
     id: "roscones",
     tipo: "Roscón",
-    label: "Roscón de Reyes artesano",
+    label: "Roscón de Reyes Artesano San Lorenzo",
     eyebrow: "Roscones · Reyes",
     nota: "Hechos de forma tradicional con almendras, fruta escarchada, ralladura de naranja y limón, guindas y agua de azahar. Los de 1/4 kg, solo hasta el 31 de diciembre.",
     order: 50,

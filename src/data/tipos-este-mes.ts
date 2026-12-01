@@ -4,7 +4,7 @@
 export const tiposSeccion = [
   { id: "promocion", label: "Promociones", singular: "Promoción" },
   // Justo debajo de las promociones (30-11-2026).
-  { id: "roscon", label: "Roscones", singular: "Roscón" },
+  { id: "roscon", label: "Sugerencias de Navidad", singular: "Sugerencia de Navidad" },
   { id: "sugerencia", label: "Sugerencias", singular: "Sugerencia" },
   { id: "novedad", label: "Novedades", singular: "Novedad" },
 ] as const;

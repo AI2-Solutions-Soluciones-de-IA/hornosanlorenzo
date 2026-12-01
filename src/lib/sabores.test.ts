@@ -51,7 +51,7 @@ describe("agruparSabores", () => {
     const r = agruparSabores([p("roscon-a", "roscones"), p("roscon-b", "roscones")]);
     expect(r).toHaveLength(1);
     expect(r[0].tipo === "sabores" && [r[0].titulo, r[0].variedades]).toEqual([
-      "Roscón de Reyes",
+      "Roscón de Reyes Artesano San Lorenzo",
       "rellenos",
     ]);
   });

@@ -13,8 +13,8 @@ import type { Producto } from "~/lib/db/productos";
 export const GRUPOS_SABOR = {
   // Una tarjeta con relleno y tamaño (1-12-2026).
   roscones: {
-    titulo: "Roscón de Reyes",
-    singular: "Roscón",
+    titulo: "Roscón de Reyes Artesano San Lorenzo",
+    singular: "Roscón de Reyes Artesano San Lorenzo",
     variedades: "rellenos",
   },
   empanadas: { titulo: "Empanadas", singular: "Empanada" },
