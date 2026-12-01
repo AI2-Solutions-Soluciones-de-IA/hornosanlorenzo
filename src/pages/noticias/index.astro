@@ -4,6 +4,7 @@ import NewsCarousel from "~/components/NewsCarousel.astro";
 import type { Noticia } from "~/lib/db/noticias";
 import { noticiasPublicas, seccionesEsteMesPublicas, definicionesPublicas } from "~/lib/lectura-publica";
 import ElementoCatalogo from "~/components/ElementoCatalogo.astro";
+import { agruparSabores } from "~/lib/sabores";
 import SuscripcionBanda from "~/components/SuscripcionBanda.astro";
 import FiltroBloques from "~/islands/FiltroBloques.tsx";
 import { slugify } from "~/lib/slug";
@@ -91,8 +92,9 @@ const chips = bloques.map((b) => ({ id: b.id, label: b.label }));
           {slugify(s.titulo) !== slugify(b.label) && <h3 class="text-2xl sm:text-3xl">{s.titulo}</h3>}
           {s.descripcion && <p class="first:mt-0 mt-3 max-w-2xl text-[color:var(--color-ink-muted)]">{s.descripcion}</p>}
           <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {s.productos.map((producto) => (
-              <ElementoCatalogo elemento={{ tipo: "producto", producto }} sinFiltro defsPacks={defsPacks} />
+            {/* Los sabores de un mismo producto, en una tarjeta, como en el catálogo (1-12-2026). */}
+            {agruparSabores(s.productos).map((elemento) => (
+              <ElementoCatalogo elemento={elemento} sinFiltro defsPacks={defsPacks} />
             ))}
           </div>
         </section>
