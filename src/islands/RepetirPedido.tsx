@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { addItem, loadCart, type CartItem } from "~/lib/cart";
-import { unidadesLibres, LIMITE_UNIDADES_COPY } from "~/lib/limites-pedido";
+import { unidadesLibres, limiteUnidadesCopy } from "~/lib/limites-pedido";
 import { emitToast } from "~/islands/ToastHost";
 
 type Props = {
@@ -34,14 +34,14 @@ export default function RepetirPedido({ items, noDisponibles }: Props) {
 
   function onRepetir() {
     // `addItem` recorta lo que pase del límite por producto: se avisa si pasa.
-    let recortado = false;
+    let recortado: string | null = null;
     for (const item of items) {
-      if (item.qty > unidadesLibres(loadCart().items, item.slug)) recortado = true;
+      if (item.qty > unidadesLibres(loadCart().items, item.slug)) recortado ??= item.slug;
       addItem(item);
     }
     const anadido = `Añadido al carrito: ${items.length} ${items.length === 1 ? "producto" : "productos"}`;
-    emitToast(recortado ? `${anadido}. ${LIMITE_UNIDADES_COPY}` : anadido, {
-      aviso: recortado,
+    emitToast(recortado ? `${anadido}. ${limiteUnidadesCopy(recortado)}` : anadido, {
+      aviso: recortado !== null,
     });
     // El botón pasa a ser el enlace al carrito en vez de redirigir a secas:
     // así el aviso de arriba se llega a ver, y pulsar dos veces no duplica.

@@ -4,6 +4,7 @@ import {
   MAX_IMPORTE_PEDIDO_CENTS,
   LIMITE_IMPORTE_COPY,
   LIMITE_UNIDADES_COPY,
+  limiteUnidadesCopy,
   unidadesLibres,
   productoSobreLimite,
   superaImporte,
@@ -24,6 +25,22 @@ describe("límites del pedido", () => {
       MAX_UNIDADES_POR_PRODUCTO - 7,
     );
     expect(unidadesLibres(items, "otro")).toBe(MAX_UNIDADES_POR_PRODUCTO);
+  });
+
+  it("roscones: 5 por pedido entre todos los rellenos y tamaños (1-12-2026)", () => {
+    const items = [
+      { slug: "roscon-relleno-de-nata", qty: 2 },
+      { slug: "roscon-relleno-de-trufa", qty: 2 },
+      { slug: "tarta-de-queso", qty: 9 },
+    ];
+    expect(unidadesLibres(items, "roscon-sin-rellenar")).toBe(1);
+    expect(unidadesLibres(items, "tarta-de-queso")).toBe(1);
+    expect(productoSobreLimite(items)).toBeNull();
+    expect(productoSobreLimite([...items, { slug: "roscon-relleno-mixto", qty: 2 }])).toBe(
+      "roscon-relleno-de-nata",
+    );
+    expect(limiteUnidadesCopy("roscon-relleno-mixto")).toMatch(/máximo 5 roscones por pedido/);
+    expect(limiteUnidadesCopy("tarta-de-queso")).toBe(LIMITE_UNIDADES_COPY);
   });
 
   it("nunca quedan unidades libres negativas", () => {

@@ -11,6 +11,22 @@ import { fromISO, toISO } from "~/lib/entrega";
 /** Unidades de un mismo producto (sume las líneas que sume) por pedido. */
 export const MAX_UNIDADES_POR_PRODUCTO = 10;
 
+/**
+ * Roscones (1-12-2026): 5 por pedido entre todos, sumando rellenos y
+ * tamaños. En la web son una sola tarjeta y se cuentan como un producto.
+ */
+export const MAX_ROSCONES_POR_PEDIDO = 5;
+const PREFIJO_ROSCON = "roscon-";
+const esRoscon = (slug: string): boolean => slug.startsWith(PREFIJO_ROSCON);
+
+/** Con qué se cuentan las unidades de `slug`: los roscones, todos juntos. */
+export const claveLimite = (slug: string): string =>
+  esRoscon(slug) ? "roscones" : slug;
+
+/** Unidades de `slug` que caben en un pedido. */
+export const maxUnidades = (slug: string): number =>
+  esRoscon(slug) ? MAX_ROSCONES_POR_PEDIDO : MAX_UNIDADES_POR_PRODUCTO;
+
 /** Importe máximo de un pedido online, en céntimos. */
 export const MAX_IMPORTE_PEDIDO_CENTS = 40_000;
 
@@ -61,6 +77,12 @@ export const LLAMANOS_COPY = llamanosCopy();
 
 export const LIMITE_UNIDADES_COPY = `Por la web, máximo ${MAX_UNIDADES_POR_PRODUCTO} unidades de un mismo producto por pedido. Si necesitas más, ${puedesLlamarnos()}`;
 
+/** El aviso del límite de unidades que toca a `slug`. */
+export const limiteUnidadesCopy = (slug?: string): string =>
+  slug && esRoscon(slug)
+    ? `Por la web, máximo ${MAX_ROSCONES_POR_PEDIDO} roscones por pedido. Si necesitas más, ${puedesLlamarnos()}`
+    : LIMITE_UNIDADES_COPY;
+
 export const LIMITE_IMPORTE_COPY = `El pedido online admite hasta ${MAX_IMPORTE_PEDIDO_CENTS / 100} €. Si necesitas más, ${puedesLlamarnos()}`;
 
 export const DIA_COMPLETO_COPY = `Ese día ya no nos caben más encargos por la web. Elige otro día o, si lo necesitas para ese, ${puedesLlamarnos()}`;
@@ -107,25 +129,34 @@ export function diasSinHueco(
   return fuera;
 }
 
-/** Unidades de cada producto, sumando sus líneas (tamaños, sabores de pack…). */
+/**
+ * Unidades de cada producto, sumando sus líneas (tamaños, sabores de
+ * pack…), por `claveLimite`: los roscones van todos en una.
+ */
 export function unidadesPorProducto(
   items: readonly Linea[],
 ): Map<string, number> {
   const m = new Map<string, number>();
-  for (const i of items) m.set(i.slug, (m.get(i.slug) ?? 0) + i.qty);
+  for (const i of items) {
+    const k = claveLimite(i.slug);
+    m.set(k, (m.get(k) ?? 0) + i.qty);
+  }
   return m;
 }
 
+/** Unidades ya en el carrito que cuentan para el límite de `slug`. */
+export const unidadesUsadas = (items: readonly Linea[], slug: string): number =>
+  unidadesPorProducto(items).get(claveLimite(slug)) ?? 0;
+
 /** Cuántas unidades más de `slug` caben antes de llegar al límite. */
 export function unidadesLibres(items: readonly Linea[], slug: string): number {
-  const usadas = unidadesPorProducto(items).get(slug) ?? 0;
-  return Math.max(0, MAX_UNIDADES_POR_PRODUCTO - usadas);
+  return Math.max(0, maxUnidades(slug) - unidadesUsadas(items, slug));
 }
 
-/** El primer producto que pasa del límite de unidades, o null. */
+/** El primer producto que pasa de su límite de unidades, o null. */
 export function productoSobreLimite(items: readonly Linea[]): string | null {
-  for (const [slug, n] of unidadesPorProducto(items))
-    if (n > MAX_UNIDADES_POR_PRODUCTO) return slug;
+  for (const i of items)
+    if (unidadesUsadas(items, i.slug) > maxUnidades(i.slug)) return i.slug;
   return null;
 }
 

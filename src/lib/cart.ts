@@ -18,7 +18,7 @@ export type Cart = {
   updatedAt: string;
 };
 
-import { unidadesLibres, LIMITE_UNIDADES_COPY } from "~/lib/limites-pedido";
+import { unidadesLibres, limiteUnidadesCopy } from "~/lib/limites-pedido";
 
 const STORAGE_KEY = "hsl-cart-v1";
 const CART_EVENT = "hsl-cart-update";
@@ -125,11 +125,11 @@ export function anadirConAviso(
 ): { mensaje: string; aviso: boolean } {
   const pedidas = item.qty ?? 1;
   const libres = unidadesLibres(loadCart().items, item.slug);
-  if (libres === 0) return { mensaje: LIMITE_UNIDADES_COPY, aviso: true };
+  if (libres === 0) return { mensaje: limiteUnidadesCopy(item.slug), aviso: true };
   addItem(item);
   if (pedidas > libres)
     return {
-      mensaje: `Añadidas ${libres} — ${etiqueta}. ${LIMITE_UNIDADES_COPY}`,
+      mensaje: `Añadidas ${libres} — ${etiqueta}. ${limiteUnidadesCopy(item.slug)}`,
       aviso: true,
     };
   return { mensaje: `Añadido — ${etiqueta}`, aviso: false };

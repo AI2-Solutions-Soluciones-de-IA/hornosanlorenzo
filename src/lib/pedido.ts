@@ -28,7 +28,9 @@ import {
   productoSobreLimite,
   superaImporte,
   LIMITE_IMPORTE_COPY,
-  MAX_UNIDADES_POR_PRODUCTO,
+  maxUnidades,
+  claveLimite,
+  limiteUnidadesCopy,
   LLAMANOS_COPY,
   cabeEnElDia,
   unidadesTotales,
@@ -361,11 +363,17 @@ export async function priceOrder(
   // del catálogo, que es lo que el cliente reconoce.
   const sobreLimite = productoSobreLimite(payload.items);
   if (sobreLimite) {
-    const nombre = lines.find((l) => l.slug === sobreLimite)?.name ?? sobreLimite;
+    // Los roscones cuentan todos juntos (`claveLimite`): se nombran en grupo.
+    const enGrupo = claveLimite(sobreLimite) !== sobreLimite;
+    const nombre = enGrupo
+      ? "roscones"
+      : `«${lines.find((l) => l.slug === sobreLimite)?.name ?? sobreLimite}»`;
     limite(
       flexible
-        ? `Más de ${MAX_UNIDADES_POR_PRODUCTO} unidades de «${nombre}»: en la web no se deja.`
-        : `De «${nombre}» se pueden pedir online hasta ${MAX_UNIDADES_POR_PRODUCTO} unidades. ${LLAMANOS_COPY}`,
+        ? `Más de ${maxUnidades(sobreLimite)} ${enGrupo ? "" : "unidades de "}${nombre}: en la web no se deja.`
+        : enGrupo
+          ? limiteUnidadesCopy(sobreLimite)
+          : `De ${nombre} se pueden pedir online hasta ${maxUnidades(sobreLimite)} unidades. ${LLAMANOS_COPY}`,
     );
   }
 

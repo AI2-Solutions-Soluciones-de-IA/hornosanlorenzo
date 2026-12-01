@@ -6,8 +6,9 @@ import {
   unidadesPorProducto,
   productoSobreLimite,
   superaImporte,
-  MAX_UNIDADES_POR_PRODUCTO,
-  LIMITE_UNIDADES_COPY,
+  maxUnidades,
+  claveLimite,
+  limiteUnidadesCopy,
   LIMITE_IMPORTE_COPY,
   OFICINA_CONTACTO,
 } from "~/lib/limites-pedido";
@@ -199,7 +200,7 @@ export default function CartPage({ prefill, ventaPausada = false }: Props) {
                   onClick={() =>
                     updateQty(claveLinea(item), item.qty + 1)
                   }
-                  disabled={(unidades.get(item.slug) ?? 0) >= MAX_UNIDADES_POR_PRODUCTO}
+                  disabled={(unidades.get(claveLimite(item.slug)) ?? 0) >= maxUnidades(item.slug)}
                   aria-label={`Añadir una unidad de ${item.name}`}
                   style={{
                     width: 36,
@@ -212,7 +213,7 @@ export default function CartPage({ prefill, ventaPausada = false }: Props) {
                   +
                 </button>
               </div>
-              {(unidades.get(item.slug) ?? 0) >= MAX_UNIDADES_POR_PRODUCTO && (
+              {(unidades.get(claveLimite(item.slug)) ?? 0) >= maxUnidades(item.slug) && (
                 <p
                   style={{
                     fontSize: 12,
@@ -221,7 +222,9 @@ export default function CartPage({ prefill, ventaPausada = false }: Props) {
                     textAlign: "right",
                   }}
                 >
-                  Máximo {MAX_UNIDADES_POR_PRODUCTO} unidades por pedido
+                  {claveLimite(item.slug) === item.slug
+                    ? `Máximo ${maxUnidades(item.slug)} unidades por pedido`
+                    : `Máximo ${maxUnidades(item.slug)} roscones por pedido`}
                 </p>
               )}
               <p
@@ -290,7 +293,7 @@ export default function CartPage({ prefill, ventaPausada = false }: Props) {
             <p>{VENTA_PAUSADA_COPY} Mientras tanto, puedes hacer tu encargo por teléfono.</p>
           )}
           {sobreImporte && <p>{LIMITE_IMPORTE_COPY}</p>}
-          {sobreUnidades && <p>{LIMITE_UNIDADES_COPY}</p>}
+          {sobreUnidades && <p>{limiteUnidadesCopy(productoSobreLimite(cart.items) ?? undefined)}</p>}
           {/* En pausa se encarga por teléfono en las tiendas; los límites
               de pedido grande, en cambio, se hablan con la oficina. */}
           {ventaPausada ? (
