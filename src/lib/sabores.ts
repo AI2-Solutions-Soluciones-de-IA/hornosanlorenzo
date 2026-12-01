@@ -11,6 +11,12 @@ import type { Producto } from "~/lib/db/productos";
  * elegido, igual que si se hubiera pulsado su propia tarjeta.
  */
 export const GRUPOS_SABOR = {
+  // Una tarjeta con relleno y tamaño (1-12-2026).
+  roscones: {
+    titulo: "Roscón de Reyes",
+    singular: "Roscón",
+    variedades: "rellenos",
+  },
   empanadas: { titulo: "Empanadas", singular: "Empanada" },
   supremas: { titulo: "Supremas", singular: "Suprema" },
   // Las quiches no: van cada una en su tarjeta, como las tartas (7-10-2026).
@@ -33,6 +39,8 @@ export type ElementoCatalogo =
       seccion: SeccionConSabores;
       titulo: string;
       singular: string;
+      /** «5 sabores», «5 rellenos»: cómo se cuentan en la tarjeta. */
+      variedades?: string;
       sabores: Producto[];
     };
 
@@ -87,7 +95,9 @@ export function agruparSabores(productos: Producto[]): ElementoCatalogo[] {
  * «Carbonara»): fuera de su tarjeta, el nombre solo no dice qué es.
  */
 const PREFIJO_SABOR: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(GRUPOS_SABOR).map(([s, g]) => [s, g.singular])),
+  ...Object.fromEntries(
+    Object.entries(GRUPOS_SABOR).map(([s, g]) => [s, g.singular]),
+  ),
   quiches: "Quiche",
 };
 
@@ -95,7 +105,10 @@ const PREFIJO_SABOR: Record<string, string> = {
  * El nombre con lo que es delante, para listas donde la ficha sale suelta
  * (los desplegables del panel): «Empanada · De Carne», «Quiche · Carbonara».
  */
-export function nombreCompleto(p: { name: string; seccion: string | null }): string {
+export function nombreCompleto(p: {
+  name: string;
+  seccion: string | null;
+}): string {
   const prefijo = p.seccion ? PREFIJO_SABOR[p.seccion] : undefined;
   return prefijo ? `${prefijo} · ${p.name}` : p.name;
 }

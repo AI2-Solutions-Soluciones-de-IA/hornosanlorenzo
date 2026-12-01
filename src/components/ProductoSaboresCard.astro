@@ -9,15 +9,18 @@ import ElegirSabor from "~/islands/ElegirSabor.tsx";
 import type { Producto } from "~/lib/db/productos";
 import { categoryById, isCategoryId } from "~/data/categories";
 import { empiezaPorElMayor } from "~/lib/tamanos";
+import { esProximamente } from "~/lib/proximamente";
 
 interface Props {
   titulo: string;
   singular: string;
+  /** Cómo se cuentan: «sabores» (por defecto), «rellenos». */
+  variedades?: string;
   eyebrow?: string;
   sabores: Producto[];
 }
 
-const { titulo, singular, sabores } = Astro.props;
+const { titulo, singular, sabores, variedades = "sabores" } = Astro.props;
 // Sin sección, la categoría, como hace `ProductCard`.
 const categoria = sabores[0]?.category;
 const eyebrow =
@@ -28,7 +31,8 @@ const conFoto = sabores.find((p) => p.imageUrl && p.imageWidth && p.imageHeight)
 const imagen = conFoto
   ? {
       url: conFoto.imageUrl!,
-      alt: `${titulo} de hojaldre del obrador`,
+      // El texto de la propia foto: no todo lo agrupado es hojaldre (roscones).
+      alt: conFoto.imageAlt ?? `${titulo} del obrador`,
       ancho: conFoto.imageWidth!,
       alto: conFoto.imageHeight!,
     }
@@ -69,7 +73,7 @@ const ficha = `/catalogo/${deInicio?.slug ?? ""}`;
       <a href={ficha} data-ficha-sabor class="hover:text-[color:var(--color-accent-dark)]">{titulo}</a>
     </h3>
     <p class="text-sm text-[color:var(--color-ink-muted)] mt-1 line-clamp-2">
-      {sabores.length} sabores.
+      {sabores.length} {variedades}.
     </p>
     <div class="mt-auto">
     <ElegirSabor
@@ -83,6 +87,7 @@ const ficha = `/catalogo/${deInicio?.slug ?? ""}`;
         precioAntesCents: p.precioAntesCents,
         consultar: p.consultar,
         agotado: p.agotado,
+        proximamente: esProximamente(p),
         unit: p.unit ?? undefined,
         especialidad: p.especialidad,
         empiezaPorElMayor: empiezaPorElMayor(p),

@@ -4,7 +4,12 @@ import { emitToast } from "~/islands/ToastHost";
 import { formatPriceCents } from "~/lib/format";
 
 /** `precioAntesCents`: con oferta de Este mes, el de siempre para tacharlo. */
-type Variant = { id: string; label: string; priceCents: number; precioAntesCents?: number };
+type Variant = {
+  id: string;
+  label: string;
+  priceCents: number;
+  precioAntesCents?: number;
+};
 
 export type Sabor = {
   slug: string;
@@ -14,6 +19,8 @@ export type Sabor = {
   precioAntesCents?: number;
   consultar: boolean;
   agotado: boolean;
+  /** Aún no a la venta (`~/lib/proximamente.ts`): se puede mirar, no comprar. */
+  proximamente?: boolean;
   unit?: string;
   variants: Variant[];
   /** Etiqueta de la carta del sabor, si la tiene. */
@@ -65,7 +72,12 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
   useEffect(() => setListo(true), []);
 
   const [slug, setSlug] = useState(
-    () => (sabores.find(comprable) ?? sabores[0]).slug,
+    () =>
+      (
+        sabores.find(comprable) ??
+        sabores.find((s) => s.proximamente) ??
+        sabores[0]
+      ).slug,
   );
   const sabor = sabores.find((s) => s.slug === slug) ?? sabores[0];
   const [variantId, setVariantId] = useState<string | undefined>(
@@ -91,7 +103,9 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
 
   const variant = sabor.variants.find((v) => v.id === variantId);
   const precio = variant?.priceCents ?? sabor.priceCents;
-  const precioAntes = variant ? variant.precioAntesCents : sabor.precioAntesCents;
+  const precioAntes = variant
+    ? variant.precioAntesCents
+    : sabor.precioAntesCents;
   const nombre = `${singular} · ${sabor.name}`;
 
   function onAdd() {
@@ -128,16 +142,33 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
         style={selectStyle}
       >
         {sabores.map((s) => (
-          <option key={s.slug} value={s.slug} disabled={!comprable(s)}>
+          // Los de «Próximamente» se pueden elegir para ver tamaños y precio.
+          <option
+            key={s.slug}
+            value={s.slug}
+            disabled={!comprable(s) && !s.proximamente}
+          >
             {s.name}
-            {s.agotado ? " — agotado hoy" : s.consultar ? " — consultar" : ""}
+            {s.proximamente
+              ? ""
+              : s.agotado
+                ? " — agotado hoy"
+                : s.consultar
+                  ? " — consultar"
+                  : ""}
           </option>
         ))}
       </select>
 
       <a
         href={ficha}
-        style={{ fontSize: 12, color: "inherit", textDecoration: "underline", textUnderlineOffset: 3, opacity: 0.85 }}
+        style={{
+          fontSize: 12,
+          color: "inherit",
+          textDecoration: "underline",
+          textUnderlineOffset: 3,
+          opacity: 0.85,
+        }}
       >
         Ver ficha y alérgenos
       </a>
@@ -170,7 +201,12 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
         style={
           comprable(sabor)
             ? undefined
-            : { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }
+            : {
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.5rem",
+              }
         }
       >
         <p
@@ -182,7 +218,14 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
           }}
         >
           {precio !== null && precioAntes !== undefined && (
-            <s style={{ fontSize: "0.7em", fontWeight: 400, opacity: 0.75, marginRight: "0.4em" }}>
+            <s
+              style={{
+                fontSize: "0.7em",
+                fontWeight: 400,
+                opacity: 0.75,
+                marginRight: "0.4em",
+              }}
+            >
               <span className="sr-only">Antes </span>
               {formatPriceCents(precioAntes)}
             </s>
@@ -221,7 +264,9 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
             Añadir
           </button>
         ) : (
-          <span className="numeracion">Agotado hoy</span>
+          <span className="numeracion">
+            {sabor.proximamente ? "Próximamente" : "Agotado hoy"}
+          </span>
         )}
       </div>
     </div>

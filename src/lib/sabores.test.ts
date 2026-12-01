@@ -47,6 +47,15 @@ describe("agruparSabores", () => {
     ).toEqual(["emp-bonito", "emp-carne"]);
   });
 
+  it("los roscones, en una tarjeta que cuenta rellenos (1-12-2026)", () => {
+    const r = agruparSabores([p("roscon-a", "roscones"), p("roscon-b", "roscones")]);
+    expect(r).toHaveLength(1);
+    expect(r[0].tipo === "sabores" && [r[0].titulo, r[0].variedades]).toEqual([
+      "Roscón de Reyes",
+      "rellenos",
+    ]);
+  });
+
   it("empanadas y supremas van por separado", () => {
     const r = agruparSabores([
       p("emp-a", "empanadas"),
