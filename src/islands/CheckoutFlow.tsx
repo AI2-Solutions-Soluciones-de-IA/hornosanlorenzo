@@ -23,6 +23,8 @@ import {
   type Franja,
   isDateAllowed,
   meetsMinimum,
+  rosconesNoSeRecogen,
+  SIN_ROSCONES_RECOGIDA_COPY,
 } from "~/lib/entrega";
 import {
   aparcarCheckout,
@@ -30,7 +32,7 @@ import {
   type CheckoutAparcado,
 } from "~/lib/reanudar-checkout";
 import type { Cart } from "~/lib/cart";
-import { DIAS_TACHADOS_COPY, llamanosCopy, unidadesTotales } from "~/lib/limites-pedido";
+import { DIAS_TACHADOS_COPY, esRoscon, llamanosCopy, unidadesTotales } from "~/lib/limites-pedido";
 
 type Step = "dia" | "opcion" | "direccion" | "tienda" | "resumen";
 
@@ -224,6 +226,10 @@ export default function CheckoutFlow({
    * vuelve a comprobar con lo encargado en ese momento.
    */
   const unidades = unidadesTotales(cart.items);
+  /** Con roscones, el 5 de enero no se puede recoger (`rosconesNoSeRecogen`). */
+  const llevaRoscones = cart.items.some((i) => esRoscon(i.slug));
+  const sinRoscones = (iso: string) =>
+    llevaRoscones && rosconesNoSeRecogen(mode, iso);
   const [completos, setCompletos] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     const desde = earliestSelectableDate(today);
@@ -278,7 +284,8 @@ export default function CheckoutFlow({
     setMode(next);
     if (
       dateISO &&
-      !isDateAllowed(next, dateISO, today, { subtotalCents: totalCents })
+      (!isDateAllowed(next, dateISO, today, { subtotalCents: totalCents }) ||
+        (llevaRoscones && rosconesNoSeRecogen(next, dateISO)))
     ) {
       setDateISO("");
     }
@@ -591,6 +598,7 @@ export default function CheckoutFlow({
                   const lleno = completos.has(iso);
                   const disabled =
                     lleno ||
+                    sinRoscones(iso) ||
                     (mode
                       ? !isDateAllowed(mode, iso, today, plazoOpts)
                       : iso < minISO || isClosed(date));
@@ -637,6 +645,18 @@ export default function CheckoutFlow({
                   }}
                 >
                   {`Por la web, el primer día disponible es el ${formatDateISO(minISO)}. ¿Lo necesitas antes? ${llamanosCopy(tiendaDeRecogida?.phoneDisplay)}`}
+                </p>
+              )}
+
+              {cells.some((d) => d && sinRoscones(toISO(d))) && (
+                <p
+                  style={{
+                    marginTop: 8,
+                    fontSize: 12,
+                    color: "var(--color-ink-muted)",
+                  }}
+                >
+                  {SIN_ROSCONES_RECOGIDA_COPY}
                 </p>
               )}
 

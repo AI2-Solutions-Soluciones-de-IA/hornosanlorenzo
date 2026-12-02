@@ -108,3 +108,15 @@ describe("unidades para la capacidad del día", () => {
     expect(unidadesTotales(items)).toBe(3 + 2 * 3 + 3);
   });
 });
+
+describe("capacidad de Navidad y Reyes (2-12-2026)", () => {
+  it("150 el 23 y el 30; 250 el 24, el 31 y el 4; el 5 como un martes", async () => {
+    const { maxUnidadesDelDia } = await import("~/lib/limites-pedido");
+    expect(maxUnidadesDelDia("2026-12-23")).toBe(150);
+    expect(maxUnidadesDelDia("2026-12-24")).toBe(250);
+    expect(maxUnidadesDelDia("2026-12-30")).toBe(150);
+    expect(maxUnidadesDelDia("2026-12-31")).toBe(250);
+    expect(maxUnidadesDelDia("2027-01-04")).toBe(250);
+    expect(maxUnidadesDelDia("2027-01-05")).toBe(100);
+  });
+});

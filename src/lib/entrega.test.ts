@@ -64,10 +64,11 @@ describe("minimoPedidoCents", () => {
   it("35 € la víspera de un festivo entre semana", () => {
     // Lunes 7 de diciembre es festivo: el martes 8 también, y el 7 es su víspera.
     expect(minimoPedidoCents("domicilio", "2026-12-07")).toBe(3500);
-    // Jueves 24 de diciembre, víspera de Navidad.
-    expect(minimoPedidoCents("domicilio", "2026-12-24")).toBe(3500);
-    // Jueves 31 de diciembre, víspera de Año Nuevo, cruzando de año.
-    expect(minimoPedidoCents("domicilio", "2026-12-31")).toBe(3500);
+    // Jueves 18 de marzo de 2027, víspera de San José.
+    expect(minimoPedidoCents("domicilio", "2027-03-18")).toBe(3500);
+    // Miércoles 24 de marzo de 2027, víspera de Jueves Santo. (El 24 y el 31
+    // de diciembre tienen su propio mínimo: ver «Navidad y Reyes».)
+    expect(minimoPedidoCents("domicilio", "2027-03-24")).toBe(3500);
     // Miércoles 9 de diciembre, día corriente después del puente.
     expect(minimoPedidoCents("domicilio", "2026-12-09")).toBe(2500);
   });
@@ -250,5 +251,25 @@ describe("festivos de 2027 (Decreto 82/2026)", () => {
     expect(esVisperaDeFestivo("2027-05-01")).toBe(false); // el 2 de mayo no es festivo en 2027
     expect(minimoPedidoCents("domicilio", "2027-03-24")).toBe(3500);
     expect(minimoPedidoCents("domicilio", "2027-03-23")).toBe(2500);
+  });
+});
+
+describe("Navidad y Reyes (2-12-2026)", () => {
+  it("mínimos propios a domicilio", async () => {
+    const { minimoPedidoCents } = await import("~/lib/entrega");
+    expect(minimoPedidoCents("domicilio", "2026-12-23")).toBe(4_000);
+    expect(minimoPedidoCents("domicilio", "2026-12-24")).toBe(6_000);
+    expect(minimoPedidoCents("domicilio", "2026-12-30")).toBe(4_000);
+    expect(minimoPedidoCents("domicilio", "2026-12-31")).toBe(6_000);
+    expect(minimoPedidoCents("domicilio", "2027-01-04")).toBe(6_000);
+    expect(minimoPedidoCents("domicilio", "2027-01-05")).toBe(8_000);
+    expect(minimoPedidoCents("domicilio", "2026-12-22")).toBe(2_500);
+    expect(minimoPedidoCents("recogida", "2026-12-24")).toBe(0);
+  });
+  it("el 5 de enero los roscones no se recogen, a domicilio sí", async () => {
+    const { rosconesNoSeRecogen } = await import("~/lib/entrega");
+    expect(rosconesNoSeRecogen("recogida", "2027-01-05")).toBe(true);
+    expect(rosconesNoSeRecogen("domicilio", "2027-01-05")).toBe(false);
+    expect(rosconesNoSeRecogen("recogida", "2027-01-04")).toBe(false);
   });
 });

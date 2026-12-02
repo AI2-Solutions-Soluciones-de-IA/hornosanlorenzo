@@ -11,6 +11,8 @@ import {
   franjasRecogida,
   MIN_ORDER_COPY,
   horaDeMadrid,
+  rosconesNoSeRecogen,
+  SIN_ROSCONES_RECOGIDA_COPY,
 } from "~/lib/entrega";
 import { stores, type StoreId } from "~/data/stores";
 import { productosParaPedido } from "~/lib/db/productos";
@@ -35,6 +37,7 @@ import {
   cabeEnElDia,
   unidadesTotales,
   DIA_COMPLETO_COPY,
+  esRoscon,
 } from "~/lib/limites-pedido";
 
 /** ¿Las claves de `opciones` son exactamente los huecos de la definición actual? */
@@ -426,6 +429,19 @@ export async function priceOrder(
         `Ese día la tienda cierra a las ${tienda?.pickupUntilReducido ?? tienda?.cierreFestivo ?? "14:30"}: la franja de tarde no está abierta.`,
       );
     }
+  }
+
+  // El 5 de enero los roscones se venden en el mostrador: no se reservan
+  // para recoger (2-12-2026). El resto de la carta, sí.
+  if (
+    rosconesNoSeRecogen(payload.mode, payload.dateISO) &&
+    lines.some((l) => esRoscon(l.slug))
+  ) {
+    limite(
+      flexible
+        ? "Ese día los roscones no se reservan para recoger: se venden en el mostrador."
+        : SIN_ROSCONES_RECOGIDA_COPY,
+    );
   }
 
   // La capacidad del obrador para ese día, sumando lo ya encargado. Va al

@@ -40,7 +40,7 @@ export const MODE_COPY: Record<DeliveryMode, { label: string; body: string }> =
   {
     domicilio: {
       label: "Envío a domicilio",
-      body: "De lunes a sábado laborables, de 9:00 a 14:30 (para estimar una franja horaria según tu zona, llámanos y consulta). Pedido mínimo de 25 € de lunes a jueves; viernes, sábados y vísperas de festivo, de 35 €. Servimos en Madrid capital, Alcobendas, San Sebastián de los Reyes, Tres Cantos y Pozuelo. Otras zonas, consultar.",
+      body: "De lunes a sábado laborables, de 9:00 a 14:30 (para estimar una franja horaria según tu zona, llámanos y consulta). Pedido mínimo de 25 € de lunes a jueves; viernes, sábados y vísperas de festivo, de 35 €. En Navidad, 40 € los días 23 y 30 de diciembre y 60 € los días 24 y 31; en Reyes, 60 € el 4 de enero y 80 € el 5. Servimos en Madrid capital, Alcobendas, San Sebastián de los Reyes, Tres Cantos y Pozuelo. Otras zonas, consultar.",
     },
     recogida: {
       label: "Recogida en tienda",
@@ -62,7 +62,7 @@ export const REPARTO_RESUMEN = [
     titulo: "Pedido mínimo",
     dato: "25 € · 35 €",
     texto:
-      "25 € de lunes a jueves; 35 € viernes, sábados y vísperas de festivo.",
+      "25 € de lunes a jueves; 35 € viernes, sábados y vísperas de festivo. En Navidad y Reyes: 40 € el 23 y el 30 de diciembre; 60 € el 24, el 31 y el 4 de enero; 80 € el 5 de enero.",
   },
   {
     titulo: "Zonas",
@@ -314,7 +314,37 @@ export const MIN_ORDER_CENTS = 2_500;
 export const MIN_ORDER_ALTO_CENTS = 3_500;
 
 export const MIN_ORDER_COPY =
-  "Pedido mínimo a domicilio: 25 € de lunes a jueves; 35 € viernes, sábados y vísperas de festivo.";
+  "Pedido mínimo a domicilio: 25 € de lunes a jueves; 35 € viernes, sábados y vísperas de festivo. En Navidad y Reyes hay días con mínimo propio.";
+
+/**
+ * Navidad y Reyes (2-12-2026): días de reparto con su propio mínimo, que
+ * manda sobre el de lunes a jueves o el de vísperas.
+ */
+export const MINIMOS_ESPECIALES_CENTS: ReadonlyMap<string, number> = new Map([
+  ["2026-12-23", 4_000],
+  ["2026-12-24", 6_000],
+  ["2026-12-30", 4_000],
+  ["2026-12-31", 6_000],
+  ["2027-01-04", 6_000],
+  ["2027-01-05", 8_000],
+]);
+
+/**
+ * Días en que los roscones no se reservan para recoger en tienda (ni
+ * Alcobendas ni Pozuelo): se venden en el mostrador según llega la gente.
+ * El resto de la carta, sí; y a domicilio, también.
+ */
+export const DIAS_SIN_ROSCONES_RECOGIDA: ReadonlySet<string> = new Set([
+  "2027-01-05",
+]);
+
+export const rosconesNoSeRecogen = (
+  mode: DeliveryMode | null,
+  dateISO: string,
+): boolean => mode === "recogida" && DIAS_SIN_ROSCONES_RECOGIDA.has(dateISO);
+
+export const SIN_ROSCONES_RECOGIDA_COPY =
+  "El 5 de enero no reservamos roscones para recoger en tienda: ese día los vendemos en el mostrador según vais llegando. Puedes reservar cualquier otro producto, o pedir los roscones para otro día o a domicilio.";
 
 /**
  * Festivos de Madrid, en ISO. Solo sirven para saber qué día es víspera.
@@ -364,10 +394,13 @@ export const esVisperaDeFestivo = (dateISO: string): boolean =>
 
 /**
  * Pedido mínimo para una modalidad y un día de entrega. La recogida no tiene
- * mínimo; el reparto sube a 35 € los viernes, sábados y vísperas de festivo.
+ * mínimo; el reparto sube a 35 € los viernes, sábados y vísperas de festivo,
+ * y algunos días de Navidad y Reyes tienen el suyo (`MINIMOS_ESPECIALES_CENTS`).
  */
 export function minimoPedidoCents(mode: DeliveryMode, dateISO: string): number {
   if (mode === "recogida") return 0;
+  const especial = MINIMOS_ESPECIALES_CENTS.get(dateISO);
+  if (especial !== undefined) return especial;
   const dia = fromISO(dateISO).getDay();
   return dia === 5 || dia === 6 || esVisperaDeFestivo(dateISO)
     ? MIN_ORDER_ALTO_CENTS

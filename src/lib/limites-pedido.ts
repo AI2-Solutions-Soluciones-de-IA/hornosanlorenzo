@@ -17,7 +17,7 @@ export const MAX_UNIDADES_POR_PRODUCTO = 10;
  */
 export const MAX_ROSCONES_POR_PEDIDO = 5;
 const PREFIJO_ROSCON = "roscon-";
-const esRoscon = (slug: string): boolean => slug.startsWith(PREFIJO_ROSCON);
+export const esRoscon = (slug: string): boolean => slug.startsWith(PREFIJO_ROSCON);
 
 /** Con qué se cuentan las unidades de `slug`: los roscones, todos juntos. */
 export const claveLimite = (slug: string): string =>
@@ -34,7 +34,8 @@ export const MAX_IMPORTE_PEDIDO_CENTS = 40_000;
  * Capacidad del obrador: unidades encargadas en total para un mismo día de
  * entrega o recogida, sumando todos los pedidos. Un pack cuenta los
  * productos que lleva (en el límite por producto, en cambio, es uno más).
- * Los festivos no cambian nada: solo cuenta el día de la semana.
+ * Los festivos no cambian nada: solo cuenta el día de la semana, salvo los
+ * días con capacidad propia (`CAPACIDAD_ESPECIAL`).
  */
 export const MAX_UNIDADES_DIA = 100;
 /** Viernes y sábados (200 desde el 27-11-2026; antes 150 y 100). El domingo, como entre semana. */
@@ -47,7 +48,21 @@ export const MAX_UNIDADES_DIA_FIN_DE_SEMANA = 200;
  */
 export const MINUTOS_RESERVA = 15;
 
+/**
+ * Navidad y Reyes (2-12-2026): días con capacidad propia, que manda sobre la
+ * del día de la semana. El 5 de enero se queda como un martes cualquiera.
+ */
+export const CAPACIDAD_ESPECIAL: ReadonlyMap<string, number> = new Map([
+  ["2026-12-23", 150],
+  ["2026-12-24", 250],
+  ["2026-12-30", 150],
+  ["2026-12-31", 250],
+  ["2027-01-04", 250],
+]);
+
 export function maxUnidadesDelDia(dateISO: string): number {
+  const especial = CAPACIDAD_ESPECIAL.get(dateISO);
+  if (especial !== undefined) return especial;
   const dia = fromISO(dateISO).getDay();
   return dia === 5 || dia === 6 ? MAX_UNIDADES_DIA_FIN_DE_SEMANA : MAX_UNIDADES_DIA;
 }
