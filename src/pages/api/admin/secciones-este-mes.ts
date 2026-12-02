@@ -25,7 +25,13 @@ const json = (body: unknown, status = 200) =>
 const noEncontrado = () => new Response("No encontrado", { status: 404 });
 
 const esquema = z.object({
-  titulo: z.string().trim().min(3).max(120),
+  // Puede ir vacío (2-12-2026): el título del bloque ya dice qué es. Si se
+  // escribe, al menos 3 letras.
+  titulo: z
+    .string()
+    .trim()
+    .max(120)
+    .refine((t) => t === "" || t.length >= 3, "El título, vacío o de al menos 3 letras"),
   descripcion: z.string().trim().max(300).default(""),
   orden: z.number().int().min(-1000).max(1000).default(0),
   publicada: z.boolean().default(false),

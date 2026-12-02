@@ -245,7 +245,7 @@ export default function AdminSeccionesEsteMes({ seccionesIniciales, productos }:
   }
 
   async function borrar(s: Seccion) {
-    if (!window.confirm(`¿Borrar la sección «${s.titulo}»? Los productos no se tocan.`)) return;
+    if (!window.confirm(`¿Borrar la sección «${s.titulo || "sin título"}»? Los productos no se tocan.`)) return;
     setError(null);
     const r = await llamar("DELETE", { id: s.id });
     if (!r.ok) return setError(r.error);
@@ -321,10 +321,10 @@ export default function AdminSeccionesEsteMes({ seccionesIniciales, productos }:
                   ⠿
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <button type="button" aria-label={`Subir «${s.titulo}»`} onClick={() => moverSeccion(s.id, i - 1)} disabled={i === 0} style={{ ...enlace, textDecoration: "none", opacity: i === 0 ? 0.3 : 1 }}>
+                  <button type="button" aria-label={`Subir «${s.titulo || "sin título"}»`} onClick={() => moverSeccion(s.id, i - 1)} disabled={i === 0} style={{ ...enlace, textDecoration: "none", opacity: i === 0 ? 0.3 : 1 }}>
                     ↑
                   </button>
-                  <button type="button" aria-label={`Bajar «${s.titulo}»`} onClick={() => moverSeccion(s.id, i + 1)} disabled={i === secciones.length - 1} style={{ ...enlace, textDecoration: "none", opacity: i === secciones.length - 1 ? 0.3 : 1 }}>
+                  <button type="button" aria-label={`Bajar «${s.titulo || "sin título"}»`} onClick={() => moverSeccion(s.id, i + 1)} disabled={i === secciones.length - 1} style={{ ...enlace, textDecoration: "none", opacity: i === secciones.length - 1 ? 0.3 : 1 }}>
                     ↓
                   </button>
                 </span>
@@ -338,7 +338,7 @@ export default function AdminSeccionesEsteMes({ seccionesIniciales, productos }:
                     · {s.productoIds.length} producto{s.productoIds.length === 1 ? "" : "s"}
                     {s.conDescuento && " · Con descuento"}
                   </p>
-                  <p style={{ marginTop: 4, fontWeight: 600 }}>{s.titulo}</p>
+                  <p style={{ marginTop: 4, fontWeight: 600 }}>{s.titulo || <em style={{ fontWeight: 400 }}>Sin título</em>}</p>
                 </button>
                 <button type="button" onClick={() => borrar(s)} style={{ ...enlace, color: "var(--color-teja)" }}>
                   Borrar
@@ -352,8 +352,8 @@ export default function AdminSeccionesEsteMes({ seccionesIniciales, productos }:
 
       {abierto && (
         <form onSubmit={guardar} style={{ marginTop: 20, border: "1px solid var(--color-avellana)", padding: 20 }}>
-          <label style={label} htmlFor="sm-titulo">Título</label>
-          <input id="sm-titulo" required minLength={3} maxLength={120} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} placeholder="Productos nuevos sin gluten" style={field} />
+          <label style={label} htmlFor="sm-titulo">Título (opcional)</label>
+          <input id="sm-titulo" minLength={3} maxLength={120} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} placeholder="Productos nuevos sin gluten" style={field} />
 
           <div style={{ marginTop: 16 }}>
             <label style={label} htmlFor="sm-desc">Frase (opcional)</label>

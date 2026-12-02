@@ -89,7 +89,8 @@ const chips = bloques.map((b) => ({ id: b.id, label: b.label }));
       {b.secciones.map((s, i) => (
         <section id={s.ancla} class:list={["mx-auto max-w-6xl 2xl:max-w-[110rem] px-4 sm:px-6 2xl:px-10 py-12 scroll-mt-36 md:scroll-mt-56", (i > 0 || b.conOfertas) && "border-t border-[color:var(--color-avellana)]"]}>
           {/* «Novedades» dentro de Novedades: el título del bloque ya lo dice. */}
-          {slugify(s.titulo) !== slugify(b.label) && <h3 class="text-2xl sm:text-3xl">{s.titulo}</h3>}
+          {/* Sin título (2-12-2026), solo los productos bajo el del bloque. */}
+          {s.titulo && slugify(s.titulo) !== slugify(b.label) && <h3 class="text-2xl sm:text-3xl">{s.titulo}</h3>}
           {s.descripcion && <p class="first:mt-0 mt-3 max-w-2xl text-[color:var(--color-ink-muted)]">{s.descripcion}</p>}
           <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {/* Los sabores de un mismo producto, en una tarjeta, como en el catálogo (1-12-2026). */}
