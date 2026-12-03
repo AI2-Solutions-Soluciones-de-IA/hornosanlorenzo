@@ -165,6 +165,9 @@ export const isClosed = (
     const tienda = stores.find((s) => s.id === storeId);
     if (tienda) return !tienda.diasRecogida.includes(date.getDay());
   }
+  // El reparto es de lunes a sábado laborables: tampoco sale en festivo
+  // (3-12-2026; antes solo cerraba el domingo y entró uno para el 8-12).
+  if (mode === "domicilio" && FESTIVOS.has(toISO(date))) return true;
   return date.getDay() === 0;
 };
 

@@ -273,3 +273,13 @@ describe("Navidad y Reyes (2-12-2026)", () => {
     expect(rosconesNoSeRecogen("recogida", "2027-01-04")).toBe(false);
   });
 });
+
+describe("el reparto no sale en festivo (3-12-2026)", () => {
+  it("cierra el 7, el 8 y el 25 de diciembre a domicilio, pero no para recoger", async () => {
+    const { isClosed, fromISO } = await import("~/lib/entrega");
+    for (const d of ["2026-12-07", "2026-12-08", "2026-12-25", "2027-01-06"])
+      expect(isClosed(fromISO(d), { mode: "domicilio" })).toBe(true);
+    expect(isClosed(fromISO("2026-12-09"), { mode: "domicilio" })).toBe(false);
+    expect(isClosed(fromISO("2026-12-08"), { mode: "recogida", storeId: "alcobendas" })).toBe(false);
+  });
+});
