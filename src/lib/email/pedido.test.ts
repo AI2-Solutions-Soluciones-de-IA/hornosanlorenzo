@@ -105,3 +105,16 @@ describe("pedido por teléfono (TPV, 13-11-2026)", () => {
     }
   });
 });
+
+describe("recogida en Alcobendas (3-12-2026)", () => {
+  const aviso = "Debe primeramente subir a la oficina para que le atiendan y después bajar al obrador a recoger su pedido.";
+  it("el correo al cliente dice que suba primero a la oficina", () => {
+    const c = correoCliente({ ...base, aDomicilio: false, tiendaId: "alcobendas" });
+    expect(c.texto).toContain(aviso);
+    expect(c.html).toContain(aviso);
+  });
+  it("en Pozuelo y a domicilio, no", () => {
+    expect(correoCliente({ ...base, aDomicilio: false, tiendaId: "pozuelo" }).texto).not.toContain(aviso);
+    expect(correoCliente({ ...base, aDomicilio: true, tiendaId: undefined }).texto).not.toContain(aviso);
+  });
+});

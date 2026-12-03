@@ -166,8 +166,11 @@ export const isClosed = (
     if (tienda) return !tienda.diasRecogida.includes(date.getDay());
   }
   // El reparto es de lunes a sábado laborables: tampoco sale en festivo
-  // (3-12-2026; antes solo cerraba el domingo y entró uno para el 8-12).
-  if (mode === "domicilio" && FESTIVOS.has(toISO(date))) return true;
+  // (3-12-2026), salvo los que el obrador abre (`REPARTO_EN_FESTIVO`).
+  if (mode === "domicilio") {
+    const iso = toISO(date);
+    if (FESTIVOS.has(iso) && !REPARTO_EN_FESTIVO.has(iso)) return true;
+  }
   return date.getDay() === 0;
 };
 
@@ -390,6 +393,9 @@ export const FESTIVOS: ReadonlySet<string> = new Set([
   "2027-12-08",
   "2027-12-25",
 ]);
+
+/** Festivos en que sí hay reparto a domicilio (3-12-2026: el martes 8). */
+export const REPARTO_EN_FESTIVO: ReadonlySet<string> = new Set(["2026-12-08"]);
 
 /** El día siguiente es festivo. */
 export const esVisperaDeFestivo = (dateISO: string): boolean =>

@@ -188,6 +188,16 @@ function estadoCliente(d: DatosPedido): string {
     : "Tu pedido está anotado en el obrador. Se paga al recogerlo en la tienda.";
 }
 
+/**
+ * Cómo se recoge en Alcobendas (3-12-2026): la oficina está arriba y el
+ * pedido se entrega abajo, en el obrador.
+ */
+export const RECOGIDA_ALCOBENDAS_COPY =
+  "Debe primeramente subir a la oficina para que le atiendan y después bajar al obrador a recoger su pedido.";
+
+const avisoRecogida = (d: DatosPedido): string | null =>
+  !d.aDomicilio && d.tiendaId === "alcobendas" ? RECOGIDA_ALCOBENDAS_COPY : null;
+
 /** Al cliente: la confirmación, con a quién llamar si necesita cambiar algo. */
 export function correoCliente(d: DatosPedido): Mensaje {
   const tienda = tiendaDe(d);
@@ -216,6 +226,7 @@ export function correoCliente(d: DatosPedido): Mensaje {
     "",
     ...datos.filter(([, v]) => v).map(([e, v]) => `${e}: ${v}`),
     "",
+    ...(avisoRecogida(d) ? [avisoRecogida(d)!, ""] : []),
     `Si necesitas cambiar algo, ${contacto}.`,
     "",
     site.name,
@@ -229,6 +240,11 @@ export function correoCliente(d: DatosPedido): Mensaje {
     }</p>
 ${tablaLineas(d, false)}
 ${tablaDatos(datos)}
+${
+      avisoRecogida(d)
+        ? `<p style="margin:0 0 16px;padding:12px 14px;border-left:3px solid ${COLOR.teja};"><strong>${esc(avisoRecogida(d)!)}</strong></p>`
+        : ""
+    }
 <p style="margin:0;">Si necesitas cambiar algo, llámanos al <a href="tel:${tienda.phone}" style="color:${COLOR.teja};">${esc(tienda.phoneDisplay)}</a> (${esc(tienda.shortName)}) o escríbenos a <a href="mailto:${site.email}" style="color:${COLOR.teja};">${esc(site.email)}</a>.</p>`,
   );
   return { asunto, texto, html };
