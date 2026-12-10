@@ -285,3 +285,19 @@ describe("el reparto no sale en festivo (3-12-2026)", () => {
     expect(isClosed(fromISO("2026-12-08"), { mode: "recogida", storeId: "alcobendas" })).toBe(false);
   });
 });
+
+describe("el 25 de diciembre y el 1 de enero, cerrado (10-12-2026)", () => {
+  it("ni reparto ni recogida en ninguna tienda", async () => {
+    const { isClosed, isDateAllowed, fromISO } = await import("~/lib/entrega");
+    const antes = new Date("2026-12-10T10:00:00");
+    for (const d of ["2026-12-25", "2027-01-01"]) {
+      expect(isClosed(fromISO(d), { mode: "domicilio" })).toBe(true);
+      for (const storeId of ["alcobendas", "pozuelo"]) {
+        expect(isClosed(fromISO(d), { mode: "recogida", storeId })).toBe(true);
+        expect(isDateAllowed("recogida", d, antes, { storeId })).toBe(false);
+      }
+    }
+    expect(isDateAllowed("recogida", "2026-12-24", antes, { storeId: "alcobendas" })).toBe(true);
+    expect(isDateAllowed("recogida", "2026-12-26", antes, { storeId: "pozuelo" })).toBe(true);
+  });
+});

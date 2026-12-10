@@ -44,7 +44,7 @@ export const MODE_COPY: Record<DeliveryMode, { label: string; body: string }> =
     },
     recogida: {
       label: "Recogida en tienda",
-      body: "En el obrador central de Alcobendas, de lunes a viernes de 9:30 a 19:30 ininterrumpido; sábados, domingos y festivos, de 9:30 a 14:30. En la pastelería de Pozuelo, de lunes a viernes de 9:30 a 20:30; sábados, de 10:00 a 15:00 y de 17:00 a 20:30; domingos y festivos, de 10:00 a 15:00.",
+      body: "En el obrador central de Alcobendas, de lunes a viernes de 9:30 a 19:30 ininterrumpido; sábados, domingos y festivos, de 9:30 a 14:30. En la pastelería de Pozuelo, de lunes a viernes de 9:30 a 20:30; sábados, de 10:00 a 15:00 y de 17:00 a 20:30; domingos y festivos, de 10:00 a 15:00. El 25 de diciembre y el 1 de enero no hay recogidas.",
     },
   };
 
@@ -161,6 +161,8 @@ export const isClosed = (
   date: Date,
   { mode, storeId }: { mode?: DeliveryMode | null; storeId?: string } = {},
 ): boolean => {
+  // Días sin nada: ni reparto ni recogida en ninguna tienda (10-12-2026).
+  if (DIAS_CERRADO.has(toISO(date))) return true;
   if (mode === "recogida") {
     const tienda = stores.find((s) => s.id === storeId);
     if (tienda) return !tienda.diasRecogida.includes(date.getDay());
@@ -392,6 +394,15 @@ export const FESTIVOS: ReadonlySet<string> = new Set([
   "2027-12-06",
   "2027-12-08",
   "2027-12-25",
+]);
+
+/**
+ * Días en que no se sirve ningún pedido: ni a domicilio ni para recoger en
+ * Alcobendas o Pozuelo (10-12-2026: entró una recogida para el 25).
+ */
+export const DIAS_CERRADO: ReadonlySet<string> = new Set([
+  "2026-12-25",
+  "2027-01-01",
 ]);
 
 /** Festivos en que sí hay reparto a domicilio (3-12-2026: el martes 8). */
