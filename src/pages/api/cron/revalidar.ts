@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { RUTAS_CATALOGO, RUTAS_NOTICIAS, invalidar } from "~/lib/cache";
 import { listarNoticias } from "~/lib/db/noticias";
 import { listarProductos } from "~/lib/db/productos";
+import { aplicarPreciosProgramados } from "~/lib/db/precios-programados";
 
 export const prerender = false;
 
@@ -24,6 +25,23 @@ export const GET: APIRoute = async ({ request }) => {
   const secreto = import.meta.env.CRON_SECRET ?? process.env.CRON_SECRET;
   if (!secreto || request.headers.get("authorization") !== `Bearer ${secreto}`)
     return new Response("No encontrado", { status: 404 });
+
+  // Antes de regenerar: los precios que entran hoy en vigor (subida del
+  // 2-1-2027), para que las páginas nuevas ya salgan con ellos. Si falla, se
+  // regenera igual y se avisa en el registro.
+  let precios = { aplicados: 0, sinDestino: 0 };
+  try {
+    precios = await aplicarPreciosProgramados();
+    if (precios.aplicados || precios.sinDestino)
+      console.info(
+        `[cron/revalidar] precios programados: ${precios.aplicados} aplicados, ${precios.sinDestino} sin producto o tamaño`,
+      );
+  } catch (error) {
+    console.error(
+      "[cron/revalidar] no se pudieron aplicar los precios programados:",
+      error instanceof Error ? error.message : error,
+    );
+  }
 
   let fichas: string[] = [];
   try {
@@ -50,7 +68,7 @@ export const GET: APIRoute = async ({ request }) => {
     await invalidar(rutas.slice(i, i + DE_UNA_VEZ));
 
   console.info(`[cron/revalidar] ${rutas.length} páginas regeneradas`);
-  return new Response(JSON.stringify({ rutas: rutas.length }), {
+  return new Response(JSON.stringify({ rutas: rutas.length, precios }), {
     headers: {
       "content-type": "application/json",
       "cache-control": "no-store",
