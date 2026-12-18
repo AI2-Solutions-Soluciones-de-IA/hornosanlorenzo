@@ -19,6 +19,16 @@ export const MAX_ROSCONES_POR_PEDIDO = 5;
 const PREFIJO_ROSCON = "roscon-";
 export const esRoscon = (slug: string): boolean => slug.startsWith(PREFIJO_ROSCON);
 
+/**
+ * Tamaños que se ven pero no se pueden pedir (18-12-2026): el roscón de
+ * ¼ kg, que el obrador no puede fabricar más hasta nuevo aviso. Para
+ * volver a venderlo, quitarlo de aquí.
+ */
+const TAMANOS_AGOTADOS_ROSCON: ReadonlySet<string> = new Set(["1-4kg"]);
+
+export const tamanoAgotado = (slug: string, variantId?: string): boolean =>
+  variantId !== undefined && esRoscon(slug) && TAMANOS_AGOTADOS_ROSCON.has(variantId);
+
 /** Con qué se cuentan las unidades de `slug`: los roscones, todos juntos. */
 export const claveLimite = (slug: string): string =>
   esRoscon(slug) ? "roscones" : slug;

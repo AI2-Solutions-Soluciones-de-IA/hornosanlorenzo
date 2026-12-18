@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { anadirConAviso, type CartItem } from "~/lib/cart";
-import { maxUnidades, limiteUnidadesCopy } from "~/lib/limites-pedido";
+import { maxUnidades, limiteUnidadesCopy, tamanoAgotado } from "~/lib/limites-pedido";
 import { emitToast } from "~/islands/ToastHost";
 import { formatPriceCents } from "~/lib/format";
 
@@ -35,11 +35,18 @@ export default function AddToCart({
   // el primero en el orden de partida (el más grande, si empieza por él).
   const [variantId, setVariantId] = useState<string | undefined>(() => {
     const orden = empiezaPorElMayor ? [...(variants ?? [])].reverse() : variants ?? [];
-    return (orden.find((v) => v.precioAntesCents !== undefined) ?? orden[0])?.id;
+    const pedibles = orden.filter((v) => !tamanoAgotado(slug, v.id));
+    return (
+      pedibles.find((v) => v.precioAntesCents !== undefined) ??
+      pedibles[0] ??
+      orden[0]
+    )?.id;
   });
   const [qty, setQty] = useState(1);
 
   const variant = variants?.find((v) => v.id === variantId);
+  /** Ese tamaño se ve pero no se puede añadir (`tamanoAgotado`). */
+  const agotado = tamanoAgotado(slug, variant?.id);
   const finalPrice = variant?.priceCents ?? unitPriceCents;
   const precioAntes = variant ? variant.precioAntesCents : unitPriceAntesCents;
   const tachado = precioAntes !== undefined && (
@@ -58,6 +65,7 @@ export default function AddToCart({
   );
 
   function onAdd() {
+    if (agotado) return;
     const item: Omit<CartItem, "qty"> & { qty: number } = {
       slug,
       name,
@@ -77,7 +85,9 @@ export default function AddToCart({
   const compactButton = (
     <button
       onClick={onAdd}
+      disabled={agotado}
       style={{
+        opacity: agotado ? 0.6 : 1,
         background: "var(--color-leche)",
         color: "var(--color-moka)",
         border: "none",
@@ -85,11 +95,11 @@ export default function AddToCart({
         borderRadius: "var(--radius-boton)",
         fontWeight: 600,
         fontSize: 13,
-        cursor: "pointer",
+        cursor: agotado ? "not-allowed" : "pointer",
         whiteSpace: "nowrap",
       }}
     >
-      Añadir
+      {agotado ? "Agotado" : "Añadir"}
     </button>
   );
 
@@ -122,6 +132,7 @@ export default function AddToCart({
           {variants.map((v) => (
             <option key={v.id} value={v.id}>
               {v.label}
+              {tamanoAgotado(slug, v.id) ? " — agotado" : ""}
             </option>
           ))}
         </select>
@@ -219,6 +230,7 @@ export default function AddToCart({
                   }}
                 />
                 {v.label}
+                {tamanoAgotado(slug, v.id) ? " · agotado" : ""}
               </label>
             ))}
           </div>
@@ -291,9 +303,16 @@ export default function AddToCart({
         </p>
       )}
 
+      {agotado && (
+        <p style={{ fontSize: 13, color: "var(--color-teja)", margin: 0 }}>
+          {`El de ${variant?.label} está agotado hasta nuevo aviso. Elige otro tamaño.`}
+        </p>
+      )}
       <button
         onClick={onAdd}
+        disabled={agotado}
         style={{
+          opacity: agotado ? 0.5 : 1,
           background: "var(--color-boton)",
           color: "var(--color-leche)",
           border: "none",
@@ -301,11 +320,11 @@ export default function AddToCart({
           borderRadius: "var(--radius-boton)",
           fontSize: 15,
           fontWeight: 700,
-          cursor: "pointer",
+          cursor: agotado ? "not-allowed" : "pointer",
           transition: "transform .15s",
         }}
       >
-        Añadir al pedido · {formatPriceCents(finalPrice * qty)}
+        {agotado ? "Agotado" : `Añadir al pedido · ${formatPriceCents(finalPrice * qty)}`}
       </button>
     </div>
   );

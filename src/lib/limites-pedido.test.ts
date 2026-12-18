@@ -120,3 +120,13 @@ describe("capacidad de Navidad y Reyes (2-12-2026)", () => {
     expect(maxUnidadesDelDia("2027-01-05")).toBe(100);
   });
 });
+
+describe("roscón de ¼ kg agotado (18-12-2026)", () => {
+  it("solo el ¼ kg de los roscones", async () => {
+    const { tamanoAgotado } = await import("~/lib/limites-pedido");
+    expect(tamanoAgotado("roscon-relleno-de-nata", "1-4kg")).toBe(true);
+    expect(tamanoAgotado("roscon-relleno-de-nata", "1-2kg")).toBe(false);
+    expect(tamanoAgotado("roscon-relleno-de-nata")).toBe(false);
+    expect(tamanoAgotado("tarta-de-queso", "1-4kg")).toBe(false);
+  });
+});

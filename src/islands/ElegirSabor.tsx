@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { anadirConAviso } from "~/lib/cart";
 import { emitToast } from "~/islands/ToastHost";
 import { formatPriceCents } from "~/lib/format";
+import { tamanoAgotado } from "~/lib/limites-pedido";
 
 /** `precioAntesCents`: con oferta de Este mes, el de siempre para tacharlo. */
 type Variant = {
@@ -56,7 +57,8 @@ const comprable = (s: Sabor) =>
   !s.agotado && !s.consultar && s.priceCents !== null;
 
 function tamanoInicial(s: Sabor): string | undefined {
-  return (s.empiezaPorElMayor ? s.variants.at(-1) : s.variants[0])?.id;
+  const orden = s.empiezaPorElMayor ? [...s.variants].reverse() : s.variants;
+  return (orden.find((v) => !tamanoAgotado(s.slug, v.id)) ?? orden[0])?.id;
 }
 
 /**
@@ -107,9 +109,12 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
     ? variant.precioAntesCents
     : sabor.precioAntesCents;
   const nombre = `${singular} · ${sabor.name}`;
+  /** Ese tamaño se ve pero no se puede añadir (`tamanoAgotado`). */
+  const tamanoSinStock = tamanoAgotado(sabor.slug, variant?.id);
+  const sePuedeAnadir = comprable(sabor) && !tamanoSinStock;
 
   function onAdd() {
-    if (!comprable(sabor) || precio === null) return;
+    if (!sePuedeAnadir || precio === null) return;
     const { mensaje, aviso } = anadirConAviso(
       {
         slug: sabor.slug,
@@ -190,6 +195,7 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
           {sabor.variants.map((v) => (
             <option key={v.id} value={v.id}>
               {v.label}
+              {tamanoAgotado(sabor.slug, v.id) ? " — agotado" : ""}
             </option>
           ))}
         </select>
@@ -197,9 +203,9 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
 
       {/* Comprable: precio y «Añadir» en la línea moka, como en ProductCard. */}
       <div
-        className={comprable(sabor) ? "linea-compra" : undefined}
+        className={sePuedeAnadir ? "linea-compra" : undefined}
         style={
-          comprable(sabor)
+          sePuedeAnadir
             ? undefined
             : {
                 display: "flex",
@@ -244,7 +250,7 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
             </span>
           )}
         </p>
-        {comprable(sabor) ? (
+        {sePuedeAnadir ? (
           <button
             type="button"
             onClick={onAdd}
@@ -265,7 +271,11 @@ export default function ElegirSabor({ singular, titulo, sabores }: Props) {
           </button>
         ) : (
           <span className="numeracion">
-            {sabor.proximamente ? "Próximamente" : "Agotado hoy"}
+            {sabor.proximamente
+              ? "Próximamente"
+              : tamanoSinStock
+                ? "Agotado"
+                : "Agotado hoy"}
           </span>
         )}
       </div>

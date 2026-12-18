@@ -38,6 +38,7 @@ import {
   unidadesTotales,
   DIA_COMPLETO_COPY,
   esRoscon,
+  tamanoAgotado,
 } from "~/lib/limites-pedido";
 
 /** ¿Las claves de `opciones` son exactamente los huecos de la definición actual? */
@@ -344,6 +345,11 @@ export async function priceOrder(
         throw new OrderError(
           `La opción elegida de «${product.name}» ya no está disponible.`,
         );
+      }
+      if (tamanoAgotado(product.slug, variant.variantId)) {
+        const msg = `«${product.name}» de ${variant.label} está agotado hasta nuevo aviso. Elige otro tamaño.`;
+        if (flexible) limite(msg);
+        else throw new OrderError(msg);
       }
       unitPriceCents = variant.priceCents;
       variantLabel = variant.label;
