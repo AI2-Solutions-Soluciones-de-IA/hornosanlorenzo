@@ -1,4 +1,6 @@
 import { betterAuth } from "better-auth";
+import { createAuthMiddleware } from "better-auth/api";
+import { MARCA_SESION, MARCA_SESION_SEGUNDOS } from "~/lib/auth/marca-sesion";
 import { pool } from "~/lib/db/pool";
 import {
   preparaAltaUsuario,
@@ -92,6 +94,23 @@ export const auth = betterAuth({
   // Better Auth está montado y exige sesión, pero sin este hook actualizaba
   // `name` y `telefono` sin validar nada, saltándose las reglas que
   // `/api/cuenta/datos` aplica con cuidado.
+  // La marca legible de «hay sesión» (`~/lib/auth/marca-sesion`): con ella
+  // la cabecera solo pregunta por la sesión a quien ha entrado.
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-out") {
+        ctx.setCookie(MARCA_SESION, "", { path: "/", maxAge: 0 });
+      } else if (ctx.context.newSession) {
+        ctx.setCookie(MARCA_SESION, "1", {
+          path: "/",
+          maxAge: MARCA_SESION_SEGUNDOS,
+          sameSite: "lax",
+          httpOnly: false,
+          secure: !import.meta.env.DEV,
+        });
+      }
+    }),
+  },
   databaseHooks: {
     user: {
       create: {

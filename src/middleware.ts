@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { auth } from "~/lib/auth/server";
 import { guardiaAdmin } from "~/lib/auth/guardia";
+import { MARCA_SESION, MARCA_SESION_SEGUNDOS } from "~/lib/auth/marca-sesion";
 import {
   RUTA_AVISO,
   claveDeSesion,
@@ -62,6 +63,22 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
 
     context.locals.usuario = sesion?.user ?? null;
+    // Quien ya tenía sesión antes de la marca (19-12-2026) la recibe al
+    // pasar por su cuenta o el panel. Solo aquí: son páginas por usuario,
+    // nunca de la caché compartida, donde una cookie se serviría a otros.
+    if (
+      sesion?.user &&
+      (ruta.startsWith("/cuenta") || ruta.startsWith("/admin")) &&
+      !context.cookies.has(MARCA_SESION)
+    ) {
+      context.cookies.set(MARCA_SESION, "1", {
+        path: "/",
+        maxAge: MARCA_SESION_SEGUNDOS,
+        sameSite: "lax",
+        httpOnly: false,
+        secure: !import.meta.env.DEV,
+      });
+    }
     if (claveSesion && sesion?.user && context.url.pathname === RUTA_AVISO)
       await guardaSesion(claveSesion, sesion.user);
   } catch (error) {

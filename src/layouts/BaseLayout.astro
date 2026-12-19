@@ -4,7 +4,6 @@ import { ClientRouter } from "astro:transitions";
 import SEO from "~/components/SEO.astro";
 import SkipLink from "~/components/SkipLink.astro";
 import ToastHost from "~/islands/ToastHost.tsx";
-import Analytics from "@vercel/analytics/astro";
 import { site } from "~/data/site";
 
 interface Props {
@@ -56,7 +55,6 @@ const jsonLd = props.jsonLd
     <SkipLink />
     <slot />
     <ToastHost client:load />
-    <Analytics />
   </body>
 </html>
 

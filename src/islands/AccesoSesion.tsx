@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { authClient } from "~/lib/auth/cliente";
+import { borrarMarcaSesion, hayMarcaSesion } from "~/lib/auth/marca-sesion";
 
 type Tono = "claro" | "moka";
 
@@ -46,35 +48,57 @@ async function salir() {
   window.location.href = "/";
 }
 
+/**
+ * Sin la marca de «hay sesión» (`~/lib/auth/marca-sesion`) no se pregunta al
+ * servidor: quien nunca ha entrado ve «Regístrate / Accede» sin gastar una
+ * petición por página (19-12-2026). Hasta montar, igual: el HTML construido
+ * es siempre el de «sin sesión».
+ */
 export default function AccesoSesion({ tono }: { tono: Tono }) {
-  const { data } = authClient.useSession();
+  const [conMarca, setConMarca] = useState(false);
+  useEffect(() => setConMarca(hayMarcaSesion()), []);
+  return conMarca ? <ConSesion tono={tono} /> : <SinSesion tono={tono} />;
+}
+
+function ConSesion({ tono }: { tono: Tono }) {
+  const { data, isPending } = authClient.useSession();
+  // La marca mentía (sesión caducada o cerrada en otro sitio): fuera.
+  useEffect(() => {
+    if (!isPending && !data?.user) borrarMarcaSesion();
+  }, [isPending, data]);
+
+  if (!data?.user) return <SinSesion tono={tono} />;
+  return <Usuario tono={tono} user={data.user} />;
+}
+
+function SinSesion({ tono }: { tono: Tono }) {
   const estilo = ESTILOS[tono];
+  return (
+    <div className={estilo.contenedor}>
+      <a
+        href="/acceso?modo=registro"
+        data-mobile-nav-link
+        className={estilo.enlaceEnGrupo}
+      >
+        Regístrate
+      </a>
+      {/* Para quien ya tiene cuenta: /acceso abre en «Entrar». */}
+      <a href="/acceso" data-mobile-nav-link className={estilo.salir}>
+        Accede
+      </a>
+    </div>
+  );
+}
 
-  if (!data?.user) {
-    return (
-      <div className={estilo.contenedor}>
-        <a
-          href="/acceso?modo=registro"
-          data-mobile-nav-link
-          className={estilo.enlaceEnGrupo}
-        >
-          Regístrate
-        </a>
-        {/* Para quien ya tiene cuenta: /acceso abre en «Entrar». */}
-        <a href="/acceso" data-mobile-nav-link className={estilo.salir}>
-          Accede
-        </a>
-      </div>
-    );
-  }
-
+function Usuario({ tono, user }: { tono: Tono; user: object }) {
+  const estilo = ESTILOS[tono];
   // Solo un atajo visible: quién puede entrar en /admin lo decide el
   // middleware en el servidor con la sesión, no este `rol` que viene del
   // navegador. Va aquí, en la isla, y no en el HTML de la cabecera, porque
   // la home y el catálogo se sirven desde una caché compartida (ISR): un
   // botón de admin pintado en servidor se lo vería la siguiente persona.
   // La oficina también entra (solo a Pedidos: el middleware la lleva allí).
-  const rol = (data.user as { rol?: string }).rol;
+  const rol = (user as { rol?: string }).rol;
   const esAdmin = rol === "admin" || rol?.startsWith("oficina") === true;
 
   return (
