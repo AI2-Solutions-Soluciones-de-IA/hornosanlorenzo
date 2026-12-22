@@ -17,17 +17,20 @@ export const MAX_UNIDADES_POR_PRODUCTO = 10;
  */
 export const MAX_ROSCONES_POR_PEDIDO = 5;
 const PREFIJO_ROSCON = "roscon-";
-export const esRoscon = (slug: string): boolean => slug.startsWith(PREFIJO_ROSCON);
+export const esRoscon = (slug: string): boolean =>
+  slug.startsWith(PREFIJO_ROSCON);
 
 /**
- * Tamaños que se ven pero no se pueden pedir (18-12-2026): el roscón de
- * ¼ kg, que el obrador no puede fabricar más hasta nuevo aviso. Para
- * volver a venderlo, quitarlo de aquí.
+ * Tamaños de roscón que se ven pero no se pueden pedir (ids de variante,
+ * p. ej. "1-4kg"). El de ¼ kg estuvo aquí del 18 al 22-12-2026; vacío,
+ * se venden todos.
  */
-const TAMANOS_AGOTADOS_ROSCON: ReadonlySet<string> = new Set(["1-4kg"]);
+const TAMANOS_AGOTADOS_ROSCON: ReadonlySet<string> = new Set<string>();
 
 export const tamanoAgotado = (slug: string, variantId?: string): boolean =>
-  variantId !== undefined && esRoscon(slug) && TAMANOS_AGOTADOS_ROSCON.has(variantId);
+  variantId !== undefined &&
+  esRoscon(slug) &&
+  TAMANOS_AGOTADOS_ROSCON.has(variantId);
 
 /** Con qué se cuentan las unidades de `slug`: los roscones, todos juntos. */
 export const claveLimite = (slug: string): string =>
@@ -74,7 +77,9 @@ export function maxUnidadesDelDia(dateISO: string): number {
   const especial = CAPACIDAD_ESPECIAL.get(dateISO);
   if (especial !== undefined) return especial;
   const dia = fromISO(dateISO).getDay();
-  return dia === 5 || dia === 6 ? MAX_UNIDADES_DIA_FIN_DE_SEMANA : MAX_UNIDADES_DIA;
+  return dia === 5 || dia === 6
+    ? MAX_UNIDADES_DIA_FIN_DE_SEMANA
+    : MAX_UNIDADES_DIA;
 }
 
 /** La oficina es la del obrador central. */
@@ -90,7 +95,9 @@ export const OFICINA_CONTACTO = {
  * fuera de hora, día lleno o por encima de un límite. Por teléfono a lo
  * mejor sí se puede. Con el teléfono de la tienda si ya se sabe cuál.
  */
-const puedesLlamarnos = (phoneDisplay: string = OFICINA_CONTACTO.phoneDisplay) =>
+const puedesLlamarnos = (
+  phoneDisplay: string = OFICINA_CONTACTO.phoneDisplay,
+) =>
   `puedes llamarnos al ${phoneDisplay} y comentarnos tu caso para ver si podemos atenderte.`;
 
 export const llamanosCopy = (phoneDisplay?: string): string => {
@@ -123,7 +130,10 @@ type Linea = { slug: string; qty: number };
  * texto, una entrada por pieza) y para el servidor (piezas con su `qty`).
  */
 export const unidadesTotales = (
-  items: readonly { qty: number; detalle?: readonly (string | { qty: number })[] }[],
+  items: readonly {
+    qty: number;
+    detalle?: readonly (string | { qty: number })[];
+  }[],
 ): number =>
   items.reduce((n, i) => {
     const porPack = i.detalle?.length
@@ -133,8 +143,11 @@ export const unidadesTotales = (
   }, 0);
 
 /** ¿Cabe un pedido de `unidades` en un día que ya tiene `encargadas`? */
-export const cabeEnElDia = (dateISO: string, encargadas: number, unidades: number): boolean =>
-  encargadas + unidades <= maxUnidadesDelDia(dateISO);
+export const cabeEnElDia = (
+  dateISO: string,
+  encargadas: number,
+  unidades: number,
+): boolean => encargadas + unidades <= maxUnidadesDelDia(dateISO);
 
 /**
  * Días del rango `desde`–`hasta` (incluidos) en los que ya no cabe un pedido

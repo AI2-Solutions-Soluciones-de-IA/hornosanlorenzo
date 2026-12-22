@@ -36,10 +36,12 @@ describe("límites del pedido", () => {
     expect(unidadesLibres(items, "roscon-sin-rellenar")).toBe(1);
     expect(unidadesLibres(items, "tarta-de-queso")).toBe(1);
     expect(productoSobreLimite(items)).toBeNull();
-    expect(productoSobreLimite([...items, { slug: "roscon-relleno-mixto", qty: 2 }])).toBe(
-      "roscon-relleno-de-nata",
+    expect(
+      productoSobreLimite([...items, { slug: "roscon-relleno-mixto", qty: 2 }]),
+    ).toBe("roscon-relleno-de-nata");
+    expect(limiteUnidadesCopy("roscon-relleno-mixto")).toMatch(
+      /máximo 5 roscones por pedido/,
     );
-    expect(limiteUnidadesCopy("roscon-relleno-mixto")).toMatch(/máximo 5 roscones por pedido/);
     expect(limiteUnidadesCopy("tarta-de-queso")).toBe(LIMITE_UNIDADES_COPY);
   });
 
@@ -121,10 +123,10 @@ describe("capacidad de Navidad y Reyes (2-12-2026)", () => {
   });
 });
 
-describe("roscón de ¼ kg agotado (18-12-2026)", () => {
-  it("solo el ¼ kg de los roscones", async () => {
+describe("tamaños de roscón agotados", () => {
+  it("el de ¼ kg vuelve a venderse (22-12-2026)", async () => {
     const { tamanoAgotado } = await import("~/lib/limites-pedido");
-    expect(tamanoAgotado("roscon-relleno-de-nata", "1-4kg")).toBe(true);
+    expect(tamanoAgotado("roscon-relleno-de-nata", "1-4kg")).toBe(false);
     expect(tamanoAgotado("roscon-relleno-de-nata", "1-2kg")).toBe(false);
     expect(tamanoAgotado("roscon-relleno-de-nata")).toBe(false);
     expect(tamanoAgotado("tarta-de-queso", "1-4kg")).toBe(false);
