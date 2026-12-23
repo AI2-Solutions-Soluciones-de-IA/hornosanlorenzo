@@ -25,6 +25,15 @@ export const CUTOFF_HOUR = 18;
 /** La del reparto en pedidos hechos en sábado, domingo o festivo (24-11-2026). */
 export const CUTOFF_HOUR_REDUCIDO = 13;
 
+/**
+ * Días en que la recogida en tienda (las dos) cierra antes los pedidos para
+ * mañana: fecha del pedido (hora de Madrid) → hora límite. El 23-12-2026,
+ * hasta las 15:00 para el 24.
+ */
+export const HORA_LIMITE_RECOGIDA_ESPECIAL: ReadonlyMap<string, number> = new Map([
+  ["2026-12-23", 15],
+]);
+
 /** Desde este importe el obrador necesita dos días: no vale el día siguiente. */
 export const DOS_DIAS_DESDE_CENTS = 25_000;
 
@@ -235,6 +244,8 @@ export function horaLimite(
   const tienda = stores.find((s) => s.id === storeId);
   // Recogida sin tienda elegida: la más permisiva, para abrir el calendario.
   if (!tienda) return CUTOFF_HOUR;
+  const especial = HORA_LIMITE_RECOGIDA_ESPECIAL.get(toISO(now));
+  if (especial !== undefined) return especial;
   return (
     (diaReducido ? tienda.horaLimitePedidoFinDeSemana : undefined) ??
     tienda.horaLimitePedido
