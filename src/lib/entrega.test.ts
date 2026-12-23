@@ -302,7 +302,7 @@ describe("el 25 de diciembre y el 1 de enero, cerrado (10-12-2026)", () => {
   });
 });
 
-describe("23-12-2026: recogida para el 24 hasta las 15:00", () => {
+describe("23-12-2026: pedidos para el 24 hasta las 15:00", () => {
   // 14:59 y 15:00 de Madrid (UTC+1 en diciembre).
   const antes = new Date("2026-12-23T13:59:00Z");
   const despues = new Date("2026-12-23T14:00:00Z");
@@ -311,8 +311,9 @@ describe("23-12-2026: recogida para el 24 hasta las 15:00", () => {
     expect(earliestDate("recogida", antes, { storeId })).toBe("2026-12-24");
     expect(earliestDate("recogida", despues, { storeId })).not.toBe("2026-12-24");
   });
-  it("el reparto sigue hasta las 18:00", async () => {
+  it("también el reparto", async () => {
     const { earliestDate } = await import("~/lib/entrega");
-    expect(earliestDate("domicilio", despues)).toBe("2026-12-24");
+    expect(earliestDate("domicilio", antes)).toBe("2026-12-24");
+    expect(earliestDate("domicilio", despues)).not.toBe("2026-12-24");
   });
 });
